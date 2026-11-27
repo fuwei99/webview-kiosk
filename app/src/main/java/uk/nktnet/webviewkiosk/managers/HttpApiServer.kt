@@ -38,6 +38,11 @@ object HttpApiServer {
     private const val MAX_HEADER_BYTES = 8 * 1024
     private const val MAX_BODY_BYTES = 512 * 1024
     private const val SOCKET_TIMEOUT_MILLIS = 10_000
+    private const val CONFIG_PREFS = "http_api"
+    private const val KEY_ENABLED = "enabled"
+    private const val KEY_PORT = "port"
+    private const val KEY_TOKEN = "token"
+    private const val DEFAULT_PORT = 8099
 
     private var scope: CoroutineScope? = null
     private var server: ServerSocket? = null
@@ -49,12 +54,43 @@ object HttpApiServer {
 
     fun startIfEnabled(context: Context) {
         val app = context.applicationContext
-        val settings = UserSettings(app)
-        if (!settings.httpApiEnabled) {
+        if (!isEnabled(app)) {
             return
         }
-        start(app, settings.httpApiPort)
+        start(app, configuredPort(app))
     }
+
+    fun isEnabled(context: Context): Boolean =
+        configPrefs(context).getBoolean(KEY_ENABLED, true)
+
+    fun configure(context: Context, enabled: Boolean?, port: Int?, token: String?) {
+        configPrefs(context)
+            .edit()
+            .apply {
+                if (enabled != null) {
+                    putBoolean(KEY_ENABLED, enabled)
+                }
+                if (port != null) {
+                    putInt(KEY_PORT, port.coerceIn(1024, 65535))
+                }
+                if (token != null) {
+                    putString(KEY_TOKEN, token)
+                }
+            }
+            .apply()
+    }
+
+    private fun configPrefs(context: Context) =
+        context.applicationContext.getSharedPreferences(
+            CONFIG_PREFS,
+            Context.MODE_PRIVATE,
+        )
+
+    private fun configuredPort(context: Context): Int =
+        configPrefs(context).getInt(KEY_PORT, DEFAULT_PORT).coerceIn(1024, 65535)
+
+    private fun configuredToken(context: Context): String =
+        configPrefs(context).getString(KEY_TOKEN, "") ?: ""
 
     @Synchronized
     fun start(context: Context, port: Int) {
@@ -279,7 +315,7 @@ object HttpApiServer {
         }
 
     private fun isAuthorized(context: Context, request: Request): Boolean {
-        val token = UserSettings(context).httpApiToken.trim()
+        val token = configuredToken(context).trim()
         if (token.isEmpty()) {
             return true
         }

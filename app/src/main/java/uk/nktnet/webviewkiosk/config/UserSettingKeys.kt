@@ -3,12 +3,6 @@ package uk.nktnet.webviewkiosk.config
 object UserSettingsKeys {
     const val PREFS_NAME = "user_settings"
 
-    object HttpApi {
-        const val ENABLED = "http_api.enabled"
-        const val PORT = "http_api.port"
-        const val TOKEN = "http_api.token"
-    }
-
     object WebContent {
         const val HOME_URL = "web_content.home_url"
         const val WEBSITE_BLACKLIST = "web_content.website_blacklist"
