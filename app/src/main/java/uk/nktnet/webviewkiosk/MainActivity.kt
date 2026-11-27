@@ -65,10 +65,12 @@ import uk.nktnet.webviewkiosk.config.data.DeviceOwnerMode
 import uk.nktnet.webviewkiosk.config.option.ThemeOption
 import uk.nktnet.webviewkiosk.config.remote.outbound.OutboundDisconnectingEvent
 import uk.nktnet.webviewkiosk.handlers.RemoteInboundHandler
+import uk.nktnet.webviewkiosk.managers.AccessSchedule
 import uk.nktnet.webviewkiosk.managers.AuthenticationManager
 import uk.nktnet.webviewkiosk.managers.BackButtonManager
 import uk.nktnet.webviewkiosk.managers.CustomNotificationManager
 import uk.nktnet.webviewkiosk.managers.DeviceOwnerManager
+import uk.nktnet.webviewkiosk.managers.HttpApiServer
 import uk.nktnet.webviewkiosk.managers.MqttManager
 import uk.nktnet.webviewkiosk.managers.RemoteMessageManager
 import uk.nktnet.webviewkiosk.services.MqttForegroundService
@@ -101,6 +103,7 @@ import uk.nktnet.webviewkiosk.utils.tryUnlockTask
 import uk.nktnet.webviewkiosk.utils.updateDeviceSettings
 import uk.nktnet.webviewkiosk.utils.webview.NfcBridgeManager
 import uk.nktnet.webviewkiosk.utils.webview.NfcForegroundDispatch
+import uk.nktnet.webviewkiosk.utils.webview.TempUrlRules
 import uk.nktnet.webviewkiosk.utils.webview.WebViewStartup
 
 open class MainActivity : AppCompatActivity() {
@@ -225,6 +228,9 @@ open class MainActivity : AppCompatActivity() {
                 recover = { enterImmersiveMode(this) },
             )
         DeviceOwnerManager.init(this)
+        TempUrlRules.init(applicationContext)
+        AccessSchedule.init(applicationContext)
+        HttpApiServer.startIfEnabled(applicationContext)
         pendingDhizukuPermissionRequest =
             userSettings.dhizukuRequestPermissionOnLaunch
         // https://github.com/nktnet1/webview-kiosk/pull/195

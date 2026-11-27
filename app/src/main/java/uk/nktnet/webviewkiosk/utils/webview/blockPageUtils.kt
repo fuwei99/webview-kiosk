@@ -37,11 +37,14 @@ internal fun urlRegexBlockCause(
     whitelistRegexes: List<String>,
     match: ((String, String) -> UrlRegexMatchResult)? = null,
 ): BlockCause? {
+    // Time-boxed rules injected through the local HTTP API overlay the
+    // persisted lists for the lifetime of their TTL.
+    val allowed = whitelistRegexes + TempUrlRules.activeAllow()
+    val denied = blacklistRegexes + TempUrlRules.activeDeny()
     val evaluate =
         match
             ?: run {
-                val rules =
-                    UrlRegexMatcher.forRules(blacklistRegexes, whitelistRegexes)
+                val rules = UrlRegexMatcher.forRules(denied, allowed)
                 val matcher: (String, String) -> UrlRegexMatchResult =
                     { source, target ->
                         rules.match(source, target)
@@ -49,7 +52,7 @@ internal fun urlRegexBlockCause(
                 matcher
             }
     val blacklistCause =
-        blacklistRegexes.firstNotNullOfOrNull { regex ->
+        denied.firstNotNullOfOrNull { regex ->
             when (evaluate(regex, url)) {
                 UrlRegexMatchResult.MATCH -> BlockCause.BLACKLIST
                 UrlRegexMatchResult.ERROR -> BlockCause.URL_REGEX_ERROR
@@ -58,7 +61,7 @@ internal fun urlRegexBlockCause(
         } ?: return null
 
     var cause = blacklistCause
-    for (regex in whitelistRegexes) {
+    for (regex in allowed) {
         when (evaluate(regex, url)) {
             UrlRegexMatchResult.MATCH -> return null
             UrlRegexMatchResult.NO_MATCH -> Unit

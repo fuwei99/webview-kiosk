@@ -815,6 +815,31 @@ class UserSettings(val context: Context) {
         )
 
     // MQTT
+    var httpApiEnabled by
+        booleanPref(
+            getRestrictions,
+            prefs,
+            UserSettingsKeys.HttpApi.ENABLED,
+            true,
+        )
+
+    var httpApiPort by
+        intPref(
+            getRestrictions,
+            prefs,
+            UserSettingsKeys.HttpApi.PORT,
+            8099,
+            1024,
+            65535,
+        )
+
+    var httpApiToken by
+        stringPrefOptional(
+            getRestrictions,
+            prefs,
+            UserSettingsKeys.HttpApi.TOKEN,
+        )
+
     var mqttEnabled by
         booleanPref(
             getRestrictions,

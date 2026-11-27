@@ -48,6 +48,7 @@ object RemoteMessageManager {
         enum class Source {
             MQTT,
             UNIFIEDPUSH,
+            HTTP,
         }
 
         private val claimed = AtomicBoolean(false)
